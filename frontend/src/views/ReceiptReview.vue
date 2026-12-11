@@ -43,6 +43,14 @@ function complete(result: ReceiptCheck['result']) {
     <section v-if="receipt" class="handover-card" aria-label="回执正文">
       <h3>{{ receipt.materialTitle }} · 第 {{ receipt.revision }} 版</h3>
       <p class="handover-body">{{ receipt.body }}</p>
+      <h4>回执携带的交接来源（{{ receipt.sources.length }} 项）</h4>
+      <ul v-if="receipt.sources.length" class="source-chips" data-testid="review-sources">
+        <li v-for="(source, index) in receipt.sources" :key="`${source.module}:${source.row}-${index}`">
+          {{ source.moduleName || source.module }} · 编号 {{ source.row }} · {{ source.state || '状态未知' }}
+        </li>
+      </ul>
+      <p v-else>本次回执为无来源登记</p>
+      <p v-if="receipt.confirmationId" class="head-meta">选源确认 {{ receipt.confirmationId }}</p>
       <time :datetime="receipt.receivedAt">{{ new Date(receipt.receivedAt).toLocaleString() }}</time>
       <label v-if="catalog.length">选择参照材料 <select v-model.number="selection"><option v-for="(item, index) in catalog" :key="index" :value="index">{{ item.title }} · 第 {{ item.version }} 版</option></select></label>
       <p v-if="other" class="handover-body">{{ other.body }}</p>

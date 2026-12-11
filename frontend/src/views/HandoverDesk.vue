@@ -25,9 +25,11 @@ async function exportReceipt() {
   <section class="page handover-page">
     <header class="page-head"><div><h2>接班办理</h2><p class="page-desc">领取已核发材料、核对实收正文，再办结或退回。</p></div></header>
     <label>值守席 <select v-model="desk" @change="selected = ''; explanation = ''"><option v-for="name in receivingDesks" :key="name">{{ name }}</option></select></label>
-    <ul class="handover-list">
+    <ul class="handover-list" data-testid="handover-list">
       <li v-for="item in transfers" :key="item.id">
-        <button class="btn" @click="selected = item.id; explanation = ''">{{ title(item.materialId) }} · 第 {{ item.revision }} 版</button>
+        <button class="btn" @click="selected = item.id; explanation = ''">
+          {{ title(item.materialId) }} · 第 {{ item.revision }} 版
+        </button>
         <span>{{ item.state }}</span>
       </li>
       <li v-if="!transfers.length">这个席位暂无交接</li>
@@ -38,9 +40,18 @@ async function exportReceipt() {
       <template v-if="active.receipt">
         <h4>第 {{ active.receipt.revision }} 版实收正文</h4>
         <p class="handover-body">{{ active.receipt.body }}</p>
-        <p v-if="active.receipt.source">来源 {{ active.receipt.source.title }} · {{ active.receipt.source.state }}</p>
+        <h4>实际使用的交接来源（{{ active.receipt.sources.length }} 项）</h4>
+        <ul v-if="active.receipt.sources.length" class="source-chips" data-testid="receipt-sources">
+          <li v-for="source in active.receipt.sources" :key="`${source.module}:${source.row}`">
+            {{ source.moduleName || source.module }} · 编号 {{ source.row }} · {{ source.state }}
+          </li>
+        </ul>
+        <p v-else>本次为无来源登记</p>
+        <p v-if="active.receipt.confirmationId" class="head-meta" data-testid="receipt-confirmation">
+          选源确认 {{ active.receipt.confirmationId }}
+        </p>
         <p v-if="active.receipt.resolution">办理说明 {{ active.receipt.resolution }}</p>
-        <button class="btn" @click="exportReceipt">下载内部回执</button>
+        <button class="btn" data-testid="download-receipt" @click="exportReceipt">下载内部回执</button>
       </template>
       <div v-if="active.state === '已领取'" class="handover-form">
         <label>办理说明 <input v-model="explanation" maxlength="300" /></label>
